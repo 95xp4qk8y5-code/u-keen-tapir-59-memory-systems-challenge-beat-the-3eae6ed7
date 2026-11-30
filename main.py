@@ -40,20 +40,20 @@ def solve(d):
             ws = tok(e["content"])
             ps = [p for n in [at[i].get("canonical_name"), *(at[i].get("aliases") or ()), "live" * ("mov" in ws)] if (p := tok(n))]
             rows[j] = [max(o, best(w, sum(ps, ws)), *(x + 2 for p in ps if best(w, p) and (x := min(best(u, q) for u in p)))) for o, w in zip(rows.get(j, [0] * len(q)), q)]
-    el, blk, pins = [], [0] * len(q), 0
+    c, m, n = [], [0] * len(q), 0
     for i, v in rows.items():
         g = at[i].get
         s = g("scope") or ()
         ok = "user:universal" not in s and (not sc or not s or any(x in sc for x in s)) and not (g("resolved_at") or g("type") == "open_question" or g("epistemic_status") in ("superseded", "archived"))
         if ok and not g("pinned"):
-            el.append(i)
+            c.append(i)
         else:
-            pins += ok
-            blk = list(map(max, blk, v))
-    if r["budget"].get("maxBeliefs") in range(pins + 1):
+            n += ok
+            m = list(map(max, m, v))
+    if r["budget"].get("maxBeliefs") in range(n + 1):
         return []
-    el.sort(key=lambda i: -sum(rows[i]))
-    top = [i for i in el if any(h := [x > 2 for x, b in zip(rows[i], blk) if x >= max(2, b)]) or len(h) == len(q) > 1]
-    return top and list(dict.fromkeys(top + [i for i in el if any(i in (at[t].get("participants") or ()) or t in (at[i].get("participants") or ()) for t in top)] + [i for i in el if any(rows[i])]))[:10]
+    c.sort(key=lambda i: -sum(rows[i]))
+    k = [i for i in c if any(h := [x > 2 for x, b in zip(rows[i], m) if x >= max(2, b)]) or len(h) == len(q) > 1]
+    return k and list(dict.fromkeys(k + [i for i in c if any(i in (at[t].get("participants") or ()) or t in (at[i].get("participants") or ()) for t in k)] + [i for i in c if any(rows[i])]))[:10]
 for f in os.listdir("/input"):
     json.dump(solve(json.load(open("/input/" + f))), open("/output/" + f[:-2] + "out", "w"))
