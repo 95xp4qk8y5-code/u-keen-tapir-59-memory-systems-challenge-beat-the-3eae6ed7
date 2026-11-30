@@ -56,9 +56,9 @@ def solve(data):
             blk = list(map(max, blk, r))
     if bud.get("maxBeliefs") in range(pins + 1):
         return []
-    ranked = [i for i in sorted(el, key=lambda i: -sum(rows[i])) if any(rows[i])]
+    ranked = [i for i in sorted(el, key=lambda i: -sum(rows[i])) if sum(rows[i])]
     top = [i for i in ranked if max((h := [x for x, b in zip(rows[i], blk) if x >= max(2, b)]) + [0]) > 2 or len(h) == len(q) > 1]
-    pts = lambda i: [term.get(p, p) for p in at[i].get("participants") or ()]
+    pts = lambda i: {term.get(p, p) for p in at[i].get("participants") or ()}
     rel = [i for i in el if any(i in pts(t) or t in pts(i) for t in top)]
     return top and list(dict.fromkeys(top + rel + ranked))[:bud["top_k"]]
 for f in os.listdir("/input"):
